@@ -10,7 +10,7 @@ cd enicar-langgraph-backend
 cp .env.example .env
 
 # Required for local boot
-# - set OPENAI_API_KEY
+# - set GROQ_API_KEY (or OPENAI_API_KEY)
 # - set POSTGRES_PASSWORD
 
 make up

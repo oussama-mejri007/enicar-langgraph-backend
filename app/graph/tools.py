@@ -48,6 +48,9 @@ def web_search(query: str) -> str:
 def retrieve_documents(query: str, top_k: int = 5) -> str:
     """Retrieve relevant documents from the knowledge base. Use when the user asks about
     topics that may be covered in indexed documents."""
+    if not config.openai_api_key:
+        return "No documents are indexed (set OPENAI_API_KEY to enable vector retrieval)."
+
     try:
         from openai import OpenAI
 

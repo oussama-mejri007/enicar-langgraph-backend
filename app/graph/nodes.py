@@ -61,10 +61,13 @@ def call_model(state: AgentState) -> dict[str, list[BaseMessage] | int]:
     Binds all tools to the model so it can emit tool calls.
     Tracks token usage for the response.
     """
-    llm = ChatOpenAI(
-        model=config.llm_model,
-        api_key=config.openai_api_key,  # type: ignore[arg-type]
-    ).bind_tools(TOOLS)
+    llm_kwargs: dict[str, object] = {
+        "model": config.resolved_llm_model,
+        "api_key": config.resolved_llm_api_key,
+    }
+    if config.resolved_llm_base_url:
+        llm_kwargs["base_url"] = config.resolved_llm_base_url
+    llm = ChatOpenAI(**llm_kwargs).bind_tools(TOOLS)  # type: ignore[arg-type]
 
     messages = list(state["messages"])
 

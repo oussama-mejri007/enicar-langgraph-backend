@@ -47,7 +47,7 @@ cp .env.example .env
 Set the required values in `.env`:
 
 ```dotenv
-OPENAI_API_KEY=sk-...
+GROQ_API_KEY=gsk-...
 POSTGRES_PASSWORD=localdev
 ```
 
@@ -177,10 +177,13 @@ enicar-langgraph-backend/
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPENAI_API_KEY` | *(required)* | OpenAI API key for chat & embeddings |
+| `GROQ_API_KEY` | *(required if no OpenAI key)* | Groq API key for fast OpenAI-compatible chat inference |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Groq OpenAI-compatible endpoint |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Default Groq chat model |
+| `OPENAI_API_KEY` | *(optional)* | OpenAI key (fallback LLM or pgvector embeddings) |
 | `POSTGRES_PASSWORD` | *(required)* | PostgreSQL password |
 | `POSTGRES_HOST` / `PORT` / `DB` / `USER` | `localhost` / `5432` / `agentdb` / `agent` | Database connection settings |
-| `LLM_MODEL` | `gpt-4o-mini` | Chat model used by graph nodes |
+| `LLM_MODEL` / `LLM_BASE_URL` | *(auto-resolved)* | Optional override for chat model and endpoint |
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model for vector retrieval |
 | `TAVILY_API_KEY` | `None` | Optional web search tool integration |
 | `APP_ENV` / `LOG_LEVEL` / `LOG_FORMAT` | `development` / `INFO` / `json` | Runtime environment & structured logging |

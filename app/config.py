@@ -18,9 +18,13 @@ class AppConfig(BaseSettings):
     postgres_password: str                   # POSTGRES_PASSWORD — required, no default
     database_pool_size: int = 10             # DATABASE_POOL_SIZE
 
-    # ─── LLM ──────────────────────────────────────────────────────────────────
-    openai_api_key: str                      # OPENAI_API_KEY — required, no default
-    llm_model: str = "gpt-4o-mini"          # LLM_MODEL
+    # ─── LLM (Groq primary or OpenAI fallback) ────────────────────────────────
+    groq_api_key: str = ""                   # GROQ_API_KEY
+    groq_base_url: str = "https://api.groq.com/openai/v1"  # GROQ_BASE_URL
+    groq_model: str = "openai/gpt-oss-120b"  # GROQ_MODEL
+    openai_api_key: str = ""                 # OPENAI_API_KEY (optional / embeddings)
+    llm_base_url: str | None = None          # LLM_BASE_URL (optional custom endpoint)
+    llm_model: str = ""                      # LLM_MODEL (optional override)
     embedding_model: str = "text-embedding-3-small"  # EMBEDDING_MODEL
     tavily_api_key: str | None = None        # TAVILY_API_KEY — optional
 
@@ -30,10 +34,30 @@ class AppConfig(BaseSettings):
     log_format: str = "json"                 # LOG_FORMAT: json | text
 
     @model_validator(mode="after")
-    def validate_app_env(self) -> "AppConfig":
+    def validate_app_env_and_llm_key(self) -> "AppConfig":
         if self.app_env not in ("development", "production"):
             raise ValueError(f"APP_ENV must be 'development' or 'production', got: {self.app_env}")
+        if not (self.groq_api_key or self.openai_api_key):
+            raise ValueError("Set GROQ_API_KEY or OPENAI_API_KEY in .env or environment variables.")
         return self
+
+    @property
+    def resolved_llm_api_key(self) -> str:
+        return self.groq_api_key or self.openai_api_key
+
+    @property
+    def resolved_llm_base_url(self) -> str | None:
+        if self.llm_base_url:
+            return self.llm_base_url
+        if self.groq_api_key:
+            return self.groq_base_url
+        return None
+
+    @property
+    def resolved_llm_model(self) -> str:
+        if self.llm_model:
+            return self.llm_model
+        return self.groq_model if self.groq_api_key else "gpt-4o-mini"
 
     @property
     def database_url(self) -> str:
