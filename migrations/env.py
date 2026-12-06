@@ -11,11 +11,15 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Override the sqlalchemy.url with DATABASE_URL env var if set
-# This allows alembic to run against any database without editing alembic.ini
+# Override sqlalchemy.url with DATABASE_URL env var or AppConfig (.env)
 database_url = os.environ.get("DATABASE_URL")
-if database_url:
-    config.set_main_option("sqlalchemy.url", database_url)
+if not database_url:
+    from app.config import config as app_config
+
+    database_url = app_config.database_url
+if database_url.startswith("postgresql://"):
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+config.set_main_option("sqlalchemy.url", database_url)
 
 
 def run_migrations_offline() -> None:
