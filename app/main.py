@@ -2,8 +2,9 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBearer
 
 from app.config import config
 from app.db.connection import close_pool, init_pool
@@ -49,9 +50,10 @@ def create_app() -> FastAPI:
     app.add_middleware(AuthMiddleware)
     app.add_middleware(LoggingMiddleware)
 
+    bearer_scheme = HTTPBearer(auto_error=False)
     app.include_router(health_router)
-    app.include_router(agents_router)
-    app.include_router(keys_router)
+    app.include_router(agents_router, dependencies=[Depends(bearer_scheme)])
+    app.include_router(keys_router, dependencies=[Depends(bearer_scheme)])
 
     @app.exception_handler(HTTPException)
     async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
